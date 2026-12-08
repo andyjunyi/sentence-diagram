@@ -627,8 +627,8 @@ const ROLE_CARDS = [
    note:'補充說明：<b>me</b> 是間接受詞（給誰），<b>a nice gift</b> 是直接受詞（給了什麼）。',
    ex2:{sent:'My dad bought my sister a new bike.', hl:'my sister', zh:'我爸爸買了一輛新腳踏車給我妹妹。',
         hl2:'a new bike', hex2:'#27ae60', note:'<b>my sister</b> 是間接受詞，<b>a new bike</b> 是直接受詞。'}},
-  {name:'修飾語（M）',en:'[M]odifier',hex:'#2f80ed',q:'讓名詞的意思更清楚',
-   desc:'冠詞、所有格、形容詞等，不屬於主幹。圖解裡畫成名詞下方的斜線。',
+  {name:'修飾語（M）',en:'[M]odifier',hex:'#2f80ed',q:'讓句子的意思更清楚、更完整',
+   desc:'修飾語用來說明別的字，不屬於主幹，拿掉之後句子仍然成立。圖解裡畫成被修飾字下方的斜線。修飾語常見有四類，接下來四頁依序介紹：',
    sent:'The tall boy kicked the ball.', hl:'tall', zh:'那個高個子男孩踢了球。',
    hl2:'The', hex2:'#2f80ed', arcs:[['The','boy',1],['tall','boy']], note:'<b>The</b> 是冠詞，<b>tall</b> 是形容詞，都在修飾名詞 boy。',
    ex2:{sent:'My sister reads interesting books.', hl:'interesting', zh:'我的姊姊讀有趣的書。',
@@ -639,6 +639,22 @@ const ROLE_CARDS = [
    note:'<b>delicious</b> 說明主詞 soup 怎麼樣（soup ＝ delicious），為主詞補語。',
    ex2:{sent:'The good news made her happy.', hl:'happy', zh:'這個好消息讓她很開心。', arcs:[['happy','her']], labels:{her:'受(O)'},
         note:'<b>happy</b> 說明受詞 her 變成怎樣（her ＝ happy），為受詞補語。'}},
+];
+
+/* 步驟 1：修飾語頁面裡，②③④ 三類修飾成分（①是冠詞、所有格、形容詞，用 ROLE_CARDS 裡的例句） */
+const MOD_KINDS = [
+  {name:'副詞', desc:'修飾<b style="color:#e03131;text-decoration:underline">動詞</b>、<b style="color:#e03131;text-decoration:underline">形容詞</b>、<b style="color:#e03131;text-decoration:underline">副詞</b>或整個<b style="color:#e03131;text-decoration:underline">句子</b>。', sent:'He runs quickly.', hl:'quickly', zh:'他跑得很快。', arcs:[['quickly','runs']],
+   note:'<b>quickly</b> 是副詞，修飾動詞 runs，說明「怎麼跑」。',
+   ex2:{sent:'The soup is very hot.', hl:'very', zh:'這碗湯非常燙。', arcs:[['very','hot']],
+        note:'<b>very</b> 是副詞，修飾形容詞 hot，說明「有多燙」。'}},
+  {name:'介系詞片語', desc:'介系詞＋名詞，可以當<b style="color:#e03131;text-decoration:underline">形容詞</b>或<b style="color:#e03131;text-decoration:underline">副詞</b>用。', sent:'The book on the desk is mine.', hl:'on the desk', zh:'桌上的那本書是我的。', arcs:[['on the desk','book']],
+   note:'<b>on the desk</b> 是介系詞片語，當形容詞用，修飾名詞 book，說明是哪一本書。',
+   ex2:{sent:'He sleeps on the sofa.', hl:'on the sofa', zh:'他睡在沙發上。', arcs:[['on the sofa','sleeps']],
+        note:'<b>on the sofa</b> 是介系詞片語，當副詞用，修飾動詞 sleeps，說明在哪裡睡。'}},
+  {name:'同位語', desc:'放在名詞後面（前後常用逗號隔開），再補充說明這個名詞。', sent:'My friend, Tom, is a doctor.', hl:'Tom', zh:'我的朋友湯姆是醫生。', arcs:[['Tom','friend']],
+   note:'<b>Tom</b> 是同位語，補充說明 My friend 是誰。',
+   ex2:{sent:'We visited Taipei, the capital of Taiwan.', hl:'the capital of Taiwan', zh:'我們參觀了台北，台灣的首都。', arcs:[['the capital of Taiwan','Taipei']],
+        note:'<b>the capital of Taiwan</b> 是同位語，補充說明 Taipei 是什麼。'}},
 ];
 
 const PATTERNS = [
@@ -833,8 +849,11 @@ function renderSteps(){
     const first = PAGES.findIndex(p=>p.step===i);
     let h = `<button class="stepbtn ${i===cs?'active':''}" data-p="${first}"><span class="n">${i+1}</span>${t}</button>`;
     const ps = PAGES.map((p,k)=>[p,k]).filter(([p])=>p.step===i && !p.ex && !(p.el.dataset.sub>0));
-    if(i===cs && ps.length>1)   // 目前所在的步驟如果有好幾頁，就展開子選單
-      h += '<div class="subs">' + ps.map(([p,k])=>`<button class="subbtn ${(k===page||(PAGES[page].pattern!==undefined&&p.pattern===PAGES[page].pattern))?'active':''}" data-p="${k}">${p.title}</button>`).join('') + '</div>';
+    if(i===cs && ps.length>1){   // 目前所在的步驟如果有好幾頁，就展開子選單
+      const onSub = PAGES[page].el.dataset.sub>0;   // 在接續頁時，亮起它所屬的那一項（排在它前面的最後一個選單項）
+      const own = onSub ? Math.max(...ps.map(([,k])=>k).filter(k=>k<page)) : -1;
+      h += '<div class="subs">' + ps.map(([p,k])=>`<button class="subbtn ${(k===page||k===own||(PAGES[page].pattern!==undefined&&p.pattern===PAGES[page].pattern))?'active':''}" data-p="${k}">${p.title}</button>`).join('') + '</div>';
+    }
     return h;
   }).join('');
   $('steps').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>goPage(+b.dataset.p,false));
@@ -868,7 +887,7 @@ function goPattern(step, i){ goPage(PAGES.findIndex(p=>p.step===step && p.patter
 /* =====================  步驟 1、2、5（靜態內容）  ===================== */
 /* 步驟 1：總覽 → 六個成分各一頁 */
 function buildPages0(){
-  const page = (title, body)=>`<section class="step" data-step="0" data-title="${title}">${body}</section>`;
+  const page = (title, body, sub)=>`<section class="step" data-step="0" data-title="${title}"${sub?' data-sub="1"':''}>${body}</section>`;   // sub＝接續頁：不出現在左側子選單，用右側的「下一步」翻
   const enHTML = r=>r.en.replace(/\[(.)\]/g,`<b class="ab" style="--c:${r.hex}">$1</b>`);
   const swatches = ROLE_CARDS.map(r=>`<span class="pill" style="--c:${r.hex}">${r.name}</span>`).join('');
   const enLine = ROLE_CARDS.map(r=>`<span style="color:${r.hex}">${enHTML(r)}</span>`).join('　');
@@ -887,9 +906,30 @@ function buildPages0(){
       return `<div class="exblk"><div class="sent${e.arcs?' hasarcs':''}"><span${ad}>${sent}</span>${playBtn(e.sent)}</div>
         <div class="zh">${e.zh}</div>${e.note?`<p class="why keyline">${e.note}</p>`:''}</div>`;
     };
+    const enP = `<p class="en">英文：${r.en.replace(/\[(.)\]/g,`<b class="ab" style="--c:${r.hex}">$1</b>`)}</p>`;
+    if(r.name.startsWith('修飾語')){
+      // 修飾語拆成四頁：① 冠詞、所有格、形容詞　② 副詞　③ 介系詞片語　④ 同位語
+      html += page(r.name, `
+        <h2 style="color:${r.hex}">${r.name}①　冠詞、所有格、形容詞</h2>${enP}
+        <p>${r.q}</p>
+        <div class="card bigcard">
+          <p class="why" style="margin:0 0 8px">${r.desc}</p>
+          <p class="why" style="margin:0 0 4px"><b style="color:${r.hex}">①　冠詞、所有格、形容詞</b>　放在名詞前面，說明這個名詞是哪一個、什麼樣的。</p>
+          ${block(r)}${block(r.ex2)}
+        </div>`);
+      MOD_KINDS.forEach((k,i)=>{
+        const n = ['②','③','④'][i];
+        html += page(`${r.name}${n} ${k.name}`, `
+          <h2 style="color:${r.hex}">${r.name}${n}　${k.name}</h2>
+          <div class="card bigcard">
+            <p class="why" style="margin:0 0 8px">${k.desc}</p>
+            ${block(k)}${block(k.ex2)}
+          </div>`, true);
+      });
+      return;
+    }
     html += page(r.name, `
-      <h2 style="color:${r.hex}">${r.name}</h2>
-      <p class="en">英文：${r.en.replace(/\[(.)\]/g,`<b class="ab" style="--c:${r.hex}">$1</b>`)}</p>
+      <h2 style="color:${r.hex}">${r.name}</h2>${enP}
       <p>${r.q}</p>
       <div class="card bigcard">
         <p class="why" style="margin:0 0 8px">${r.desc}</p>
