@@ -256,15 +256,8 @@
       <!-- 步驟 3：圖解入門（各頁由程式產生，見 INTRO_PAGES） -->
       <div id="pages2"></div>
 
-      <!-- 步驟 4 -->
-      <section class="step" data-step="3" data-per-pattern data-per-example>  <!-- 五個句型各一頁（同一份版面，換內容） -->
-        <h2>句型詳解與圖解</h2>
-        <div class="card" id="info3"></div>
-        <div class="grid" id="examples3"></div>
-      </section>
-
       <!-- 步驟 5 -->
-      <section class="step" data-step="4" data-per-pattern>  <!-- 五個句型各一頁（同一份版面，換內容） -->
+      <section class="step" data-step="3" data-per-pattern>  <!-- 五個句型各一頁（同一份版面，換內容） -->
         <h2>組句練習</h2>
         <p>把句子成分拖到正確的格子裡，組成完整的句子。放對之後，可以看這個句子的標記和圖解。</p>
         <div class="formula" id="formula4"></div>
@@ -296,26 +289,26 @@
       </section>
 
       <!-- 步驟 6：小測驗 -->
-      <section class="step" data-step="5" data-title="基礎測驗">
+      <section class="step" data-step="4" data-title="基礎測驗">
         <h2>句型小測驗・基礎<button class="btn morebtn" data-more="basic" title="另開獨立的練習頁面，20 題">更多練習 →</button><span class="qhint">把下面的詞塊拖到正確的格子裡（也可以先點詞塊，再點格子）</span></h2>
         <div class="quizBox" id="quizBox"></div>
       </section>
-      <section class="step" data-step="5" data-title="進階測驗">
+      <section class="step" data-step="4" data-title="進階測驗">
         <h2>句型小測驗・進階<button class="btn morebtn" data-more="adv" title="另開獨立的練習頁面，20 題">更多練習 →</button><span class="qhint">句子變長了，成分裡有更多修飾語。把詞塊拖到正確的格子裡</span></h2>
         <div class="quizBox" id="quizBoxAdv"></div>
       </section>
 
-      <section class="step" data-step="5" data-title="圖解測驗1">
+      <section class="step" data-step="4" data-title="圖解測驗1">
         <h2>句型小測驗・圖解1<button class="btn morebtn" data-more="diag1" title="另開獨立的練習頁面，20 題">更多練習 →</button><span class="qhint">圖解的線條已經畫好了，單字依句子的順序排好，把每個單字拖到正確的位置</span></h2>
         <div class="quizBox" id="quizBoxDiag"></div>
       </section>
-      <section class="step" data-step="5" data-title="圖解測驗2">
+      <section class="step" data-step="4" data-title="圖解測驗2">
         <h2>句型小測驗・圖解2<button class="btn morebtn" data-more="diag2" title="另開獨立的練習頁面，20 題">更多練習 →</button><span class="qhint">單字的順序被打亂了，先想想句子，再把每個單字拖到正確的位置</span></h2>
         <div class="quizBox" id="quizBoxDiag2"></div>
       </section>
 
       <!-- 步驟 7 -->
-      <section class="step" data-step="6">
+      <section class="step" data-step="5">
         <h2>小結</h2>
         <p>五個句型的公式、判斷關鍵和圖解的分隔線，整理如下。</p>
         <div class="card" id="summary"></div>
@@ -602,7 +595,7 @@ ROLES.S.color='var(--S)'; ROLES.V.color='var(--V)'; ROLES.O.color='var(--O)'; RO
 ROLES.DO.color='var(--O)'; ROLES.SC.color='var(--C)'; ROLES.OC.color='var(--C)';
 const MODTYPE = {art:'冠詞', poss:'所有格', det:'指示詞', adj:'形容詞', adv:'副詞'};
 
-const STEPS = ['認識句子成分','五大句型一覽','圖解入門','句型詳解與圖解','組句練習','句型小測驗','小結'];
+const STEPS = ['認識句子成分','五大句型一覽','圖解入門','組句練習','句型小測驗','小結'];
 
 /* 步驟 1：成分卡片 */
 const ROLE_CARDS = [
@@ -698,10 +691,10 @@ function pill(role){ return `<span class="pill" style="--c:${ROLES[role].hex}">$
 function formulaHTML(p){ return p.roles.map(pill).join('<span class="plus">＋</span>'); }
 function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]];} return b; }
 const PLAY_SVG = '<svg viewBox="0 0 14 14"><path d="M2 1l11 6-11 6z"/></svg>';
-function playBtn(text){
-  const t = text.replace(/"/g,'&quot;');
-  return `<button class="play" data-say="${t}" aria-label="朗讀" title="朗讀">${PLAY_SVG}</button>`
-       + `<button class="play slow" data-say="${t}" data-slow="1" aria-label="慢速朗讀" title="慢速朗讀">🐢</button>`;
+function playBtn(text, male){   // male＝同一頁的第二個例句改用男聲（音檔檔名加 m_ 前綴）
+  const t = text.replace(/"/g,'&quot;'), v = male ? ' data-voice="m"' : '';
+  return `<button class="play" data-say="${t}"${v} aria-label="朗讀" title="朗讀">${PLAY_SVG}</button>`
+       + `<button class="play slow" data-say="${t}"${v} data-slow="1" aria-label="慢速朗讀" title="慢速朗讀">🐢</button>`;
 }
 
 /* 完整句子 + 句尾一個小喇叭（點一下再唸一遍整句） */
@@ -785,7 +778,7 @@ function beepWrong(){
     });
   }catch(e){}
 }
-function speak(text, rate=0.9, onWord=null, onEnd=null, earlyMs=0){
+function speak(text, rate=0.9, onWord=null, onEnd=null, earlyMs=0, male=false){
   stopAll();
   if(earlyMs && onEnd){                                  // 提前觸發：音檔剩 earlyMs 毫秒時就呼叫 onEnd（只呼叫一次）
     const origEnd = onEnd; let fired = false;
@@ -797,7 +790,7 @@ function speak(text, rate=0.9, onWord=null, onEnd=null, earlyMs=0){
     };
     requestAnimationFrame(watch);
   }
-  const key = slugOf(text) + (rate < 0.7 ? '_slow' : '');
+  const key = (male ? 'm_' : '') + slugOf(text) + (rate < 0.7 ? '_slow' : '');
   if(!AUD_FILES.has(key)){ speakTTS(text, rate, onWord, onEnd); return; }
   const a = new Audio(`audio/${key}.mp3`); curAudio = a;
   const words = (AUD.timings||{})[key];
@@ -822,7 +815,7 @@ document.addEventListener('click', e=>{
   const lbs = b.closest('.card') ? [...b.closest('.card').querySelectorAll('.lb')] : [];
   const owner = []; lbs.forEach((lb,k)=>lb.querySelector('.w').textContent.trim().split(/\s+/).forEach(()=>owner.push(k)));
   const mark = k=>lbs.forEach((lb,j)=>lb.classList.toggle('say', j===k));
-  speak(b.dataset.say, b.dataset.slow ? 0.55 : 0.9, lbs.length ? (i=>mark(i<0 ? -1 : owner[i])) : null, ()=>mark(-1));
+  speak(b.dataset.say, b.dataset.slow ? 0.55 : 0.9, lbs.length ? (i=>mark(i<0 ? -1 : owner[i])) : null, ()=>mark(-1), 0, b.dataset.voice==='m');
 });
 
 /* =====================  步驟導覽  ===================== */
@@ -872,7 +865,6 @@ function goPage(n, scroll=true){
   renderSteps();
   if(pg.el.querySelector('#quizBoxDiag')) quizDiag.ensure();
   if(pg.el.querySelector('#quizBoxDiag2')) quizDiag2.ensure();   // 圖解要在畫面顯示後才能量測
-  if(pg.step===3) renderDetail();
   if(pg.step===2) renderIntroFig(pg);   // 圖解入門的圖也要在畫面顯示後才能量測   // 圖解要在畫面顯示後才能量測，所以在這裡才畫
   if(scroll) $('layout').scrollIntoView({behavior:'smooth'});
 }
@@ -903,7 +895,7 @@ function buildPages0(){
       if(e.hl2) sent = sent.replace(e.hl2, `<span class="hl" style="--c:${e.hex2}">${e.hl2}</span>`);
       const ar = e.arcs ? ` class="hasarcs"` : '';
       const ad = e.arcs ? ` data-arcs='${JSON.stringify(e.arcs)}' data-color="${r.hex}"${e.labels?` data-labels='${JSON.stringify(e.labels)}'`:''} style="position:relative"` : '';
-      return `<div class="exblk"><div class="sent${e.arcs?' hasarcs':''}"><span${ad}>${sent}</span>${playBtn(e.sent)}</div>
+      return `<div class="exblk"><div class="sent${e.arcs?' hasarcs':''}"><span${ad}>${sent}</span>${playBtn(e.sent, last)}</div>
         <div class="zh">${e.zh}</div>${e.note?`<p class="why keyline">${e.note}</p>`:''}</div>`;
     };
     const enP = `<p class="en">英文：${r.en.replace(/\[(.)\]/g,`<b class="ab" style="--c:${r.hex}">$1</b>`)}</p>`;
@@ -915,7 +907,7 @@ function buildPages0(){
         <div class="card bigcard">
           <p class="why" style="margin:0 0 8px">${r.desc}</p>
           <p class="why" style="margin:0 0 4px"><b style="color:${r.hex}">①　冠詞、所有格、形容詞</b>　放在名詞前面，說明這個名詞是哪一個、什麼樣的。</p>
-          ${block(r)}${block(r.ex2)}
+          ${block(r)}${block(r.ex2, true)}
         </div>`);
       MOD_KINDS.forEach((k,i)=>{
         const n = ['②','③','④'][i];
@@ -923,7 +915,7 @@ function buildPages0(){
           <h2 style="color:${r.hex}">${r.name}${n}　${k.name}</h2>
           <div class="card bigcard">
             <p class="why" style="margin:0 0 8px">${k.desc}</p>
-            ${block(k)}${block(k.ex2)}
+            ${block(k)}${block(k.ex2, true)}
           </div>`, true);
       });
       return;
@@ -933,7 +925,7 @@ function buildPages0(){
       <p>${r.q}</p>
       <div class="card bigcard">
         <p class="why" style="margin:0 0 8px">${r.desc}</p>
-        ${block(r)}${block(r.ex2)}
+        ${block(r)}${block(r.ex2, true)}
       </div>`);
   });
   $('pages0').innerHTML = html;
@@ -1013,27 +1005,6 @@ function renderSummary(){
       <div><h3>${p.name}</h3><div class="formula">${formulaHTML(p)}</div></div>
       <div><div class="keyline" style="font-size:.92rem">${p.key}</div>
       <div class="note">${p.sep}</div></div></div>`).join('');
-}
-
-/* =====================  步驟 3：詳解與圖解  ===================== */
-function renderDetail(){
-  const p = PATTERNS[pi];
-  $('info3').innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center">
-      <h3 style="margin:0;font-size:1rem">${p.name}</h3><div class="formula">${formulaHTML(p)}</div></div>
-    <p style="margin:6px 0 0;color:var(--sub);font-size:.9rem">${p.diag}</p>`;
-  const box = $('examples3'); box.innerHTML = '';
-  examplesOf(p).forEach((s,k)=>{
-    if(k!==curEx) return;
-    const its = trunkOf(s);
-    const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = `<div class="tag tagrow">例句 ${k+1} / ${examplesOf(p).length}${playBtn(sentenceOf(its))}</div>
-      ${labeledSentence(its)}
-      <div class="zh">${s.zh}</div>
-      <div class="svgwrap"></div><div class="diaginfo">👆 點選圖中的單字，看它的角色說明</div>`;
-    box.appendChild(c);
-    renderDiagramInto(c.querySelector('.svgwrap'), its, c.querySelector('.diaginfo'));
-  });
 }
 
 /* =====================  步驟 4：組句練習  ===================== */
@@ -1824,28 +1795,28 @@ window.GuideAnn = {annotate, ANN};
    例句一律從 #data 依 id 取；「骨架」「逐步加修飾語」由資料複製後清掉／保留 mods 產生，不另寫句子。
    圖上的說明箭頭由 GuideAnn.annotate 疊在已畫好的圖解 SVG 上（INTRO_ANN 指定標哪些字、哪些線）。 */
 const INTRO_ANN = {
-  lines:  [['boy','S'], ['kicked','V'], ['ball','O'], {l:'vcross', t:'穿過主幹線的垂直線：分開主詞｜動詞'}, {l:'vshort', t:'不穿過的短垂直線：分開動詞｜受詞'}, {l:'hline', t:'← 水平線（主幹線）：字寫在線的上方'}],
+  lines:  [['boy','S'], ['kicked','V'], ['ball','O'], ['the#1','M','left'], ['the#2','M','right'], {l:'vcross', t:'穿過主幹線的垂直線：分開主詞｜動詞'}, {l:'vshort', t:'不穿過的短垂直線：分開動詞｜受詞'}, {l:'hline', t:'← 水平線（主幹線）：字寫在線的上方'}],
   roles:  [['girl','S'], ['ate','V'], ['apple','O'], ['the','M'], ['little','M'], ['a','M'], ['red','M']],
-  colorIO:[['aunt','S'], ['gave','V'], ['me','IO','dr'], ['gift','DO'], {l:'ioslant', t:'斜線（不寫字）接間接受詞'}],
+  colorIO:[['aunt','S'], ['gave','V'], ['me','IO','dr'], ['gift','DO'], ['my','M','left'], ['a','M','dr'], ['nice','M','right'], {l:'ioslant', t:'斜線（不寫字）接間接受詞'}],
   colorOC:[['news','S'], ['made','V'], ['her','O'], ['happy','OC'], ['the','M'], ['good','M'], {l:'cslant', t:'斜線：補語指回受詞'}],
-  trunk:  [['boy','S'], ['kicked','V'], ['ball','O']],
+  trunk:  [['boy','S'], ['kicked','V'], ['ball','O'], ['the#1','M','left'], ['the#2','M','right']],
   order:  [['boy','S'], ['kicked','V'], ['ball','O'], ['the#1','M'], ['tall','M'], ['the#2','M']],
   sv0:    [['birds','S'], ['sing','V'], {l:'vcross', t:'穿過主幹線：分開主詞｜動詞'}],
   sv1:    [['birds','S'], ['sing','V'], ['the','M'], ['little','M']],
-  do:     [['boy','S'], ['kicked','V'], ['ball','O'], {l:'vshort', t:'短垂直線：分開動詞｜受詞'}],
-  sc:     [['soup','S'], ['smells','V'], ['delicious','SC'], {l:'cslant', t:'斜線：補語指回主詞'}],
-  sc2:    [['mother','S'], ['is','V'], ['teacher','SC'], {l:'cslant', t:'斜線：補語指回主詞'}],
-  io:     [['aunt','S'], ['gave','V'], ['me','IO','dr'], ['gift','DO'], {l:'ioslant', t:'斜線（不寫字）接間接受詞'}],
-  io2:    [['dad','S'], ['bought','V'], ['sister','IO','dr'], ['bike','DO'], {l:'ioslant', t:'斜線（不寫字）'}],
-  ioPP:   [['aunt','S'], ['gave','V'], ['gift','DO'], ['to','P','dl'], ['me',{t:'介系詞 to 的受詞',c:'#2f80ed'},'dr']],
+  do:     [['boy','S'], ['kicked','V'], ['ball','O'], ['the#1','M','left'], ['tall','M'], ['the#2','M','right'], {l:'vshort', t:'短垂直線：分開動詞｜受詞'}],
+  sc:     [['soup','S'], ['smells','V'], ['delicious','SC'], ['the','M','left'], ['hot','M'], {l:'cslant', t:'斜線：補語指回主詞'}],
+  sc2:    [['mother','S'], ['is','V'], ['teacher','SC'], ['my','M','left'], ['a','M'], ['great','M','right'], {l:'cslant', t:'斜線：補語指回主詞'}],
+  io:     [['aunt','S'], ['gave','V'], ['me','IO','dr'], ['gift','DO'], ['my','M','left'], ['a','M','dr'], ['nice','M','right'], {l:'ioslant', t:'斜線（不寫字）接間接受詞'}],
+  io2:    [['dad','S'], ['bought','V'], ['sister','IO','dr'], ['bike','DO'], ['my#1','M','left'], ['my#2','M'], ['a','M','dr'], ['new','M','right'], {l:'ioslant', t:'斜線（不寫字）'}],
+  ioPP:   [['aunt','S'], ['gave','V'], ['gift','DO'], ['my','M','left'], ['a','M'], ['nice','M','right'], ['to','P','dl'], ['me',{t:'介系詞 to 的受詞',c:'#2f80ed'},'dr']],
   ioPP2:  [['dad','S'], ['bought','V'], ['bike','DO'], ['for','P','dl'], ['sister',{t:'介系詞 for 的受詞',c:'#2f80ed'},'dr']],
-  ppV:    [['boy','S'], ['kicked','V'], ['ball','O'], ['in','P','dl'], ['park',{t:'介系詞 in 的受詞',c:'#2f80ed'},'dr']],
-  ppO:    [['girl','S'], ['ate','V'], ['apple','O'], ['from','P','dl'], ['garden',{t:'介系詞 from 的受詞',c:'#2f80ed'},'dr']],
-  ppS:    [['birds','S'], ['sing','V'], ['on','P','dl'], ['roof',{t:'介系詞 on 的受詞',c:'#2f80ed'},'dr']],
-  oc:     [['students','S'], ['call','V'], ['him','O'], ['Tommy','OC'], {l:'cslant', t:'斜線：補語指回受詞'}],
-  oc2:    [['news','S'], ['made','V'], ['her','O'], ['happy','OC'], {l:'cslant', t:'斜線：補語指回受詞'}],
-  m0:     [['girl','S'], ['ate','V'], ['apple','O']],
-  m2:     [['girl','S'], ['ate','V'], ['apple','O'], ['the','M'], ['little','M']],
+  ppV:    [['boy','S'], ['kicked','V'], ['ball','O'], ['the#1','M','left'], ['tall','M'], ['the#2','M'], ['in','P','dl'], ['park',{t:'介系詞 in 的受詞',c:'#2f80ed'},'dr']],
+  ppO:    [['girl','S'], ['ate','V'], ['apple','O'], ['the#1','M','left'], ['little','M'], ['from','P','dl'], ['garden',{t:'介系詞 from 的受詞',c:'#2f80ed'},'dr']],
+  ppS:    [['birds','S'], ['sing','V'], ['the#1','M','left'], ['little','M'], ['on','P','dl'], ['roof',{t:'介系詞 on 的受詞',c:'#2f80ed'},'dr']],
+  oc:     [['students','S'], ['call','V'], ['him','O'], ['Tommy','OC'], ['the','M','left'], {l:'cslant', t:'斜線：補語指回受詞'}],
+  oc2:    [['news','S'], ['made','V'], ['her','O'], ['happy','OC'], ['the','M','left'], ['good','M'], {l:'cslant', t:'斜線：補語指回受詞'}],
+  m2:     [['boy','S'], ['kicked','V'], ['ball','O'], ['the#1','M','left'], ['the#2','M','right']],
+  m3:     [['boy','S'], ['kicked','V'], ['ball','O'], ['the#1','M','left'], ['tall','M'], ['the#2','M','right']],
   m4:     [['girl','S'], ['ate','V'], ['apple','O'], ['the','M'], ['little','M'], ['a','M'], ['red','M']]
 };
 
@@ -1869,7 +1840,7 @@ const INTRO_PAGES = [
      <ul><li><b>主幹</b>：誰（S）＋做什麼（V）＋（對誰／什麼，O 或 C）。沒有它，句子就不完整。</li>
      <li><b>修飾語</b>：形容詞、冠詞、所有格…，說明別的字，拿掉句子仍然成立。</li></ul>
      <p>圖解就是把主幹畫成一條<b>水平的主幹線</b>，把修飾語用<b>斜線</b>掛在它修飾的字下面。畫完你會一眼看出：這個字到底是在修飾誰。</p>`,
-   figs:[{id:'do-2', mode:'skeleton', ann:'lines', cap:'先看線條', why:'原句是 The tall boy kicked the ball.，把修飾語 The、tall、the 拿掉，只剩下 boy kicked ball，句子的核心意思依然成立：誰（boy）踢了（kicked）什麼（ball）。'},
+   figs:[{id:'do-2', mode:'skeleton', keep:['art'], zh:'那個男孩踢了那顆球。', ann:'lines', cap:'先看線條', why:'原句是 The tall boy kicked the ball.，把修飾語 tall 拿掉，剩下 The boy kicked the ball.，句子的核心意思依然成立：誰（boy）踢了（kicked）什麼（ball）。冠詞 the 也是修飾語，用藍色斜線掛在它修飾的名詞下面：第一個 the 修飾 boy，第二個 the 修飾 ball。單數名詞前面通常少不了冠詞，所以先留著。'},
          {id:'do-1', ann:'roles', cap:'再看角色', why:'主幹之外的字（the、little、a、red）都是修飾語，用斜線掛在它們修飾的字下面。'}],
    after:`<p><b>圖中的線條各代表什麼：</b></p>${LINE_TABLE}<p class="tip">💡 在圖上<b>點一下單字</b>，會顯示它的角色說明。</p>`},
   {title:'成分與顏色', head:'句子裡的成分與顏色',
@@ -1878,47 +1849,47 @@ const INTRO_PAGES = [
          {id:'oc-2', ann:'colorOC', why:'橘＝補語（happy）：補語在說明受詞 her。'}]},
   {title:'畫圖的基本順序', head:'畫圖的基本順序',
    intro:`<p>永遠<b>先畫主幹，再掛修飾語</b>。主幹就是「誰（S）＋做什麼（V）＋（對誰／什麼，O 或 C）」；其餘的字都是修飾語，一條一條掛上去。</p>`,
-   figs:[{id:'do-2', mode:'skeleton', ann:'trunk', cap:'步驟 1：先畫主幹', why:'只留下 誰（boy）＋做什麼（kicked）＋什麼（ball）。'},
-         {id:'do-2', ann:'order', cap:'步驟 2：再掛修飾語', why:'其餘的字（the、tall、the）一條一條掛上去。'}],
+   figs:[{id:'do-2', mode:'skeleton', keep:['art'], zh:'那個男孩踢了那顆球。', ann:'trunk', cap:'步驟 1：先畫主幹', why:'主幹是 誰（boy）＋做什麼（kicked）＋什麼（ball）。冠詞 the 先一起掛上去，讓句子通順。'},
+         {id:'do-2', ann:'order', cap:'步驟 2：再掛修飾語', why:'再把其餘的修飾語（tall）掛上去。'}],
    after:`<p class="why keyline">先抓住主幹，句子再長也不怕：多出來的字，全部都是掛在主幹上的修飾語。</p>`},
-  {title:'第 1 步：S＋V', head:'第 1 步：主幹線、主詞與動詞（S＋V）',
+  {title:'第一句型：S＋V', head:'第一句型：主幹線、主詞與動詞（S＋V）',
    intro:`<p><b>畫法：</b>先畫一條水平線；<b>主詞寫在左邊、動詞寫在右邊</b>，中間畫一條<b>垂直線，這條線要穿過主幹線</b>（上下都有）。</p>
      <ul><li><b>主詞</b>：句子在講誰或什麼（通常是名詞或代名詞）。</li>
      <li><b>動詞</b>：動作或狀態。</li></ul>`,
-   figs:[{id:'sv-1', mode:'skeleton', ann:'sv0', why:'只有主幹：主詞＋動詞。'},
+   figs:[{id:'sv-1', mode:'skeleton', zh:'鳥在唱歌。', ann:'sv0', why:'只有主幹：主詞＋動詞。'},
          {id:'sv-1', ann:'sv1', why:'the、little 不在主幹上，所以是修飾語，掛在 birds 下面。'}],
    after:`<p class="tip">💡 這個句型叫「第一句型 S＋V」，動詞後面不需要受詞或補語。</p>`},
-  {title:'第 2 步：S＋V＋O', head:'第 2 步：直接受詞（S＋V＋O）',
+  {title:'第三句型：S＋V＋O', head:'第三句型：直接受詞（S＋V＋O）',
    intro:`<p><b>畫法：</b>在動詞後面接續主幹線，寫上受詞，並畫一條<b>垂直線隔開動詞和受詞</b>。<b>這條線只畫在主幹線的上方，不穿過主幹線</b>——這是和「主詞｜動詞」最大的差別。</p>
      <p>怎麼判斷受詞？問「動詞（做了）什麼？」，答案就是受詞。<i>kicked what? → the ball</i>。</p>`,
    figs:[{id:'do-2', ann:'do'}],
    after:`<p class="tip">💡 記法：<b>主詞｜動詞</b>的線穿過去（上下都有）；<b>動詞｜受詞</b>的線只到主幹線為止。</p>`},
-  {title:'第 3 步：S＋V＋SC', head:'第 3 步：主詞補語（S＋V＋SC）',
+  {title:'第二句型：S＋V＋SC', head:'第二句型：主詞補語（S＋V＋SC）',
    intro:`<p>連綴動詞（<i>be、become、look、smell、taste、feel、seem</i>…）後面接的不是受詞，而是在<b>說明主詞是什麼、怎麼樣</b>的「主詞補語」。</p>
-     <p><b>畫法：</b>補語接在主幹線上，但分隔線是一條<b>往右下的斜線</b>，只畫在主幹線上方（不穿過），斜線的尖端指回主詞。</p>`,
+     <p><b>畫法：</b>補語接在主幹線上，但分隔線是一條<b>向左傾斜的斜線</b>，只畫在主幹線上方（不穿過），斜線的尖端指回主詞。</p>`,
    figs:[{id:'sc-1', ann:'sc'}, {id:'sc-2', ann:'sc2', why:'補語可以是形容詞（delicious），也可以是名詞（teacher）。'}],
    after:`<p class="tip">💡 受詞和補語怎麼分？受詞是「另一個人／物」（<i>kicked <u>the ball</u></i>）；補語指的是<b>主詞本人</b>（<i>mother = teacher</i>）。垂直線＝受詞，斜線＝補語。</p>`},
-  {title:'第 4 步：S＋V＋IO＋DO', head:'第 4 步：間接受詞（S＋V＋IO＋DO）',
+  {title:'第四句型：S＋V＋IO＋DO', head:'第四句型：間接受詞（S＋V＋IO＋DO）',
    intro:`<p>有些動詞（<i>give、send、show、tell、buy…</i>）後面接兩個受詞：<b>得到東西的人（間接受詞 IO）</b>和<b>被給的東西（直接受詞 DO）</b>。</p>
-     <p><b>畫法：</b>直接受詞照第 2 步畫在主幹線上；間接受詞畫在<b>動詞的正下方</b>：從動詞下面拉一條<b>往右下的斜線（斜線上不寫字）</b>，再接一條水平線，間接受詞寫在水平線上。</p>
+     <p><b>畫法：</b>直接受詞照第三句型畫在主幹線上；間接受詞畫在<b>動詞的正下方</b>：從動詞下面拉一條<b>往右下的斜線（斜線上不寫字）</b>，再接一條水平線，間接受詞寫在水平線上。</p>
      <p>間接受詞也可以改用<b>介系詞 to／for</b> 放到句尾（<i>gave me a gift → gave a gift <u>to me</u></i>）。畫法一樣是從動詞下面拉斜線再接水平線，但這時<b>斜線上要寫介系詞</b>，受詞寫在水平線上。</p>`,
    figs:[{id:'iodo-1', ann:'io'}, {id:'iodo-2', ann:'io2'},
          {id:'iodo-1', mode:'prep', prep:'to', ann:'ioPP', cap:'改用介系詞 to', why:'同一個意思，改成 to me：斜線上寫 to，水平線上寫 me，斜線要稍微超出水平線。'},
          {id:'iodo-2', mode:'prep', prep:'for', ann:'ioPP2', cap:'改用介系詞 for', why:'buy 這類動詞用 for：斜線上寫 for，水平線上寫 my sister。'}],
    after:`<p class="tip">💡 記法：沒有介系詞，斜線<b>不寫字</b>；有介系詞（to／for），斜線上<b>寫介系詞</b>。</p>`},
-  {title:'第 5 步：S＋V＋O＋OC', head:'第 5 步：受詞補語（S＋V＋O＋OC）',
+  {title:'第五句型：S＋V＋O＋OC', head:'第五句型：受詞補語（S＋V＋O＋OC）',
    intro:`<p>有些動詞（<i>call、name、elect、make</i>…）要接「受詞＋受詞補語」，補語在<b>說明受詞是什麼、變成什麼</b>。</p>
-     <p><b>畫法：</b>先畫受詞（垂直線隔開），再在受詞後面接一條<b>往右下的斜線</b>寫補語，斜線指回受詞。斜線方向和主詞補語一樣。</p>`,
+     <p><b>畫法：</b>先畫受詞（垂直線隔開），再在受詞後面接一條<b>向左傾斜的斜線</b>寫補語，斜線指回受詞。斜線方向和主詞補語一樣。</p>`,
    figs:[{id:'oc-1', ann:'oc'}, {id:'oc-2', ann:'oc2'}],
    after:`<p class="tip">💡 <b>him = Tommy</b>、<b>her = happy</b>：補語和受詞指的是「同一個人」，這是和間接受詞（IO≠DO）的分別。</p>`},
   {title:'修飾語：形容詞與冠詞', head:'修飾語：形容詞、冠詞與所有格',
    intro:`<p><b>畫法：</b>修飾語畫在它<b>修飾的那個字</b>的下方，用一條<b>往右下的斜線</b>，字沿著線寫（由左上讀向右下）。</p>
      <ul><li><b>形容詞、冠詞（a, an, the）、所有格（my, our）</b>：掛在名詞下。</li>
      <li>多個修飾語同時修飾一個字：並排掛，各自一條斜線，依詞序由左到右。</li></ul>
-     <p>下面用同一句，看「骨架不變，只是一個一個掛上去」。</p>`,
-   figs:[{id:'do-1', mode:'mods', n:0, ann:'m0', cap:'0 個修飾語', why:'只有主幹：girl ate apple。'},
-         {id:'do-1', mode:'mods', n:2, ann:'m2', cap:'掛上 2 個', why:'the、little 都修飾 girl：並排掛在 girl 下面，依詞序由左到右。'},
-         {id:'do-1', mode:'mods', n:4, ann:'m4', cap:'掛上 4 個', why:'a、red 修飾 apple：掛在 apple 下面。四個修飾語，各掛在它修飾的字下。'}],
+     <p>下面看「骨架不變，只是一個一個掛上去」。</p>`,
+   figs:[{id:'do-2', mode:'skeleton', keep:['art'], zh:'那個男孩踢了那顆球。', ann:'m2', cap:'先掛 2 個', why:'兩個 the 分別修飾 boy 和 ball：各掛在自己修飾的字下面。'},
+         {id:'do-2', ann:'m3', cap:'再掛 1 個', why:'tall 也修飾 boy：和 the 並排掛在 boy 下面，依詞序由左到右。'},
+         {id:'do-1', ann:'m4', cap:'再看一句：4 個', why:'the、little 修飾 girl；a、red 修飾 apple。四個修飾語，各掛在它修飾的字下。'}],
    after:`<p class="tip">💡 判斷訣竅：先問「這個字在修飾誰？」。能回答，就知道它要掛在哪個字下面。</p>`},
   {title:'介系詞片語', head:'介系詞片語（in the park、from the garden…）',
    intro:`<p><b>介系詞片語</b>＝<b>介系詞 ＋ 受詞</b>，例如 <i>in the park、on the roof、from the garden</i>。它是修飾語，說明別的字，拿掉句子仍然成立，所以也不在主幹線上。</p>
@@ -1933,8 +1904,8 @@ const INTRO_PAGES = [
      <tr><th>成分</th><th>畫法</th></tr>
      <tr><td>主詞｜動詞</td><td>垂直線，<b>穿過</b>主幹線</td></tr>
      <tr><td>動詞｜直接受詞</td><td>垂直線，<b>只在</b>主幹線上方</td></tr>
-     <tr><td>動詞＼主詞補語</td><td>往右下的斜線，只在主幹線上方</td></tr>
-     <tr><td>受詞＼受詞補語</td><td>往右下的斜線（和主詞補語同向）</td></tr>
+     <tr><td>動詞＼主詞補語</td><td>向左傾斜的斜線，只在主幹線上方</td></tr>
+     <tr><td>受詞＼受詞補語</td><td>向左傾斜的斜線（和主詞補語同向）</td></tr>
      <tr><td>間接受詞</td><td>在動詞下方：斜線（不寫字）再接水平線</td></tr>
      <tr><td>介系詞片語<br>（in the park、to me）</td><td>從<b>它修飾的字</b>下方往右下的斜線，<b>斜線上寫介系詞</b>，再接水平線寫受詞；<b>斜線要突出水平線的下方</b></td></tr>
      <tr><td>形容詞、冠詞、所有格</td><td>往右下的斜線，字沿線寫</td></tr></table>
@@ -1972,7 +1943,7 @@ function introIts(f){
   if(f.pp){ attach(its, f.pp.on, f.pp.prep, f.pp.obj); return {s, its}; }
   if(f.mode==='skeleton' || f.mode==='mods'){
     let left = f.mode==='mods' ? f.n : 0;
-    its = its.map(x=>{ const keep = (x.np.mods||[]).slice(0, Math.max(0,left)); left -= keep.length; return {...x, np:{...x.np, mods:keep}}; });
+    its = its.map(x=>{ const keep = f.keep ? (x.np.mods||[]).filter(m=>f.keep.includes(m.t)) : (x.np.mods||[]).slice(0, Math.max(0,left)); left -= keep.length; return {...x, np:{...x.np, mods:keep}}; });   // keep：只保留某類修飾語（例如冠詞 art），單數名詞前面不能沒有冠詞
     its.forEach((x,i)=>{ x.text = npText(x.np); if(i===0) x.text = cap(x.text); });
   }
   return {s, its};
@@ -1987,7 +1958,7 @@ function buildPages2(){
       let body = `<h2>${P.head}${n>1 ? `<span class="subno">　${k+1}/${n}</span>` : ''}</h2>`;
       if(k===0 && P.intro) body += P.intro;
       if(f){
-        const full = !f.mode || f.mode==='prep' || !!f.pp, {s, its} = introIts(f);
+        const full = true, {s, its} = introIts(f);   // 骨架／逐步加修飾語也顯示成完整句子（首字大寫、句點、中譯、語音）
         body += `<div class="exblk"><div class="introcap">${f.cap ? `<b>${f.cap}</b>　` : ''}<span class="sent">${full ? sentenceOf(its) : its.map(x=>npText(x.np)).join('　')}</span>${full ? playBtn(sentenceOf(its)) : ''}</div>
           ${full ? `<div class="zh">${f.zh||s.zh}</div>` : ''}
           <div class="svgwrap"></div><div class="diaginfo"></div>${f.why ? `<p class="why">${f.why}</p>` : ''}</div>`;

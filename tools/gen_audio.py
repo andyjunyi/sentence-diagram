@@ -24,6 +24,13 @@ HTML = ROOT / "index.html"
 OUT = ROOT / "audio"
 
 
+# index.html「圖解入門」裡 mode:'skeleton' / 'mods' 的句子（由主幹 + 部分修飾語組成，資料裡沒有現成整句）
+INTRO_SKELETON = [
+    "Birds sing.",
+    "The boy kicked the ball.",
+]
+
+
 def slug(text: str) -> str:
     """要和 index.html 裡的 slugOf() 完全一致。"""
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
@@ -73,7 +80,12 @@ def collect():
 
     for m in re.finditer(r"sent:'([^']+)'", html):   # 步驟 1 的成分例句
         sentences[slug(m.group(1))] = m.group(1)
-    return sentences, clips
+    male = {}                                         # 同一頁的第二個例句（ex2）用男聲，檔名加 m_ 前綴
+    for m in re.finditer(r"ex2:\{sent:'([^']+)'", html):
+        male["m_" + slug(m.group(1))] = m.group(1)
+    for t in INTRO_SKELETON:                          # 圖解入門：只留主幹／逐步加修飾語的句子
+        sentences[slug(t)] = t
+    return sentences, clips, male
 
 
 async def synth(text, path, voice, rate, want_words):
@@ -97,12 +109,13 @@ async def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default="en-US-JennyNeural")
+    ap.add_argument("--male-voice", default="en-US-GuyNeural")
     ap.add_argument("--slow-rate", default="-40%")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
     OUT.mkdir(exist_ok=True)
-    sentences, clips = collect()
+    sentences, clips, male = collect()
 
     # 既有的時間點（跳過已存在檔案時要保留）
     manifest_path = OUT / "manifest.js"
@@ -112,25 +125,28 @@ async def main():
         if m:
             old_timings = json.loads(m.group(1)).get("timings", {})
 
-    jobs = []   # (key, text, rate, need_timing)
+    jobs = []   # (key, text, rate, need_timing, voice)
     for k, t in sentences.items():
-        jobs.append((k, t, None, True))
-        jobs.append((k + "_slow", t, args.slow_rate, True))
+        jobs.append((k, t, None, True, args.voice))
+        jobs.append((k + "_slow", t, args.slow_rate, True, args.voice))
     for k, t in clips.items():
         if k not in sentences:
-            jobs.append((k, t, None, True))
+            jobs.append((k, t, None, True, args.voice))
+    for k, t in male.items():
+        jobs.append((k, t, None, True, args.male_voice))
+        jobs.append((k + "_slow", t, args.slow_rate, True, args.male_voice))
 
     timings, failed = dict(old_timings), []
     sem = asyncio.Semaphore(4)
 
-    async def run(key, text, rate, need):
+    async def run(key, text, rate, need, voice):
         path = OUT / f"{key}.mp3"
         if path.exists() and path.stat().st_size > 0 and not args.force and (not need or key in old_timings):
             return
         async with sem:
             for attempt in range(3):
                 try:
-                    words = await synth(text, path, args.voice, rate, need)
+                    words = await synth(text, path, voice, rate, need)
                 except Exception as e:     # 網路偶發錯誤，重試
                     if attempt == 2:
                         failed.append((key, str(e)))
