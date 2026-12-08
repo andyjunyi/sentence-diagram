@@ -40,6 +40,16 @@
   .subbtn:hover{background:#f0f6f6}
   .subbtn.active{color:var(--teal-d);font-weight:700;background:var(--teal-bg)}
   .bigcard{padding:14px 22px;max-width:820px}
+  .bigcard{position:relative;padding-bottom:50px}
+  .fsbtn{position:absolute;right:14px;bottom:10px;padding:6px 12px;font-size:.85rem}
+  .quizBox:fullscreen{background:#fff;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:140px}
+  .quizBox:fullscreen .dinner{margin:0 auto}
+  .quizBox:fullscreen .svgwrap>svg{display:block;margin:0 auto}
+  .quizBox:fullscreen .fsbtn{font-size:0;position:fixed;top:14px;right:14px;bottom:auto;z-index:50;padding:10px 18px}
+  .quizBox:fullscreen .fsbtn::after{content:'✕ 離開全螢幕';font-size:1.1rem}
+  .quizBox:fullscreen .bigcard{zoom:1.6;width:100%;max-width:860px;margin:0 auto;border:0;box-shadow:none;text-align:center}
+  .quizBox:fullscreen .bigcard .why{display:inline-block;text-align:left}
+  .quizBox:fullscreen .bigcard :is(.bank,.slots,.qbtns,.dtools,.lsent,.sent,.svgwrap){justify-content:center;margin-left:auto;margin-right:auto}
   .quizBox .bigcard{max-width:none}
   .bigcard .sent{font-size:1.3rem}
   .bigcard .why{font-size:.95rem;margin-top:8px}
@@ -1307,7 +1317,7 @@ function renderQuiz(){
   }
   const done = qplaced.every(Boolean);
   const s = QUIZ[qi], pat = PATTERNS.find(p=>p.slot===s.slot);
-  box.innerHTML = `<div class="card bigcard">
+  box.innerHTML = `<div class="card bigcard"><button class="btn fsbtn" type="button" title="全螢幕顯示這一題（電子白板用）">⛶ 全螢幕</button>
     <div class="tag tagrow">${opts.round?`第 ${opts.round.no} / ${opts.round.total} 回・`:''}第 ${qi+1} / ${n} 題<span class="qs">一次全對 ${qscore} 題</span></div>
     <p class="why qzh">${s.zh}</p>
     <div class="bank" id="qbank">${qorder.filter(i=>!qplaced[i]).map(i=>
@@ -1377,6 +1387,14 @@ function loadQuiz(){
   return {load(){ qi = 0; qscore = 0; stopCount = null; loadQuiz(); },
           finish(){ stopCount = qi + ((qi<QUIZ.length && qplaced.length && qplaced.every(Boolean)) ? 1 : 0); stopAll(); qi = QUIZ.length; renderQuiz(); }};
 }
+
+/* 測驗題全螢幕（教室電子白板用）：整個測驗區放大置中，作答、下一題都在全螢幕裡進行 */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.fsbtn'); if(!b) return;
+  const box = b.closest('.quizBox'); if(!box) return;
+  if(document.fullscreenElement){ document.exitFullscreen(); return; }
+  if(box.requestFullscreen) box.requestFullscreen();
+});
 const quizBasic = createQuiz($('quizBox'), QUIZ, {more:()=>openMore('basic')});
 const quizAdv = createQuiz($('quizBoxAdv'), QUIZ_ADV, {more:()=>openMore('adv')});
 /* 圖解測驗：圖解的線條先畫好，單字是空格；把每個單字（沒有顏色）拖到圖解上正確的位置 */
@@ -1396,7 +1414,7 @@ function createDiagQuiz(box, QUIZ, ordered, opts){
       return;
     }
     const s = QUIZ[qi], its = trunkOf(s), pat = PATTERNS.find(p=>p.slot===s.slot);
-    box.innerHTML = `<div class="card bigcard">
+    box.innerHTML = `<div class="card bigcard"><button class="btn fsbtn" type="button" title="全螢幕顯示這一題（電子白板用）">⛶ 全螢幕</button>
       <div class="tag tagrow">${opts.round?`第 ${opts.round.no} / ${opts.round.total} 回・`:''}第 ${qi+1} / ${n} 題<span class="qs">一次全對 ${qscore} 題</span></div>
       <p class="why qzh">${s.zh}</p>
       <div class="bank" id="dbank"></div>
@@ -1408,8 +1426,11 @@ function createDiagQuiz(box, QUIZ, ordered, opts){
     const svg = renderDiagramInto(wrap, its, document.createElement('div'), slots);
     const K = 1.5;   // 測驗裡把圖解放大一點，比較好拖曳
     svg.setAttribute('width', svg.getAttribute('width')*K); svg.setAttribute('height', svg.getAttribute('height')*K);
-    const vb = svg.viewBox.baseVal, wr = wrap.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    const ox = sr.left - wr.left + wrap.scrollLeft - vb.x*K, oy = sr.top - wr.top - vb.y*K;
+    // 圖和空格放進同一個相對定位的容器，空格的位置只跟圖有關（全螢幕放大、置中時才不會跑掉）
+    const vb = svg.viewBox.baseVal, inner = document.createElement('div');
+    inner.className = 'dinner'; inner.style.cssText = 'position:relative;width:fit-content';
+    svg.style.display = 'block'; wrap.appendChild(inner); inner.appendChild(svg);
+    const ox = -vb.x*K, oy = -vb.y*K;
     slots.forEach((sl,i)=>{
       const d = document.createElement('div'); d.className = 'dslot'; sl.div = d;
       if(sl.kind==='h'){
@@ -1427,7 +1448,7 @@ function createDiagQuiz(box, QUIZ, ordered, opts){
       d.ondragleave = ()=>d.classList.remove('over');
       d.ondrop = e=>{ e.preventDefault(); d.classList.remove('over'); place(+e.dataTransfer.getData('text/plain'), i); };
       d.onclick = ()=>{ if(sel!==null) place(sel, i); };
-      wrap.appendChild(d);
+      inner.appendChild(d);
     });
     const idx = slots.map((_,i)=>i); let order;
     if(ordered){   // 圖解測驗1：詞塊依句子的正確順序排好（每個成分：修飾語在前、核心字在後），句尾加句點
@@ -1462,7 +1483,7 @@ function createDiagQuiz(box, QUIZ, ordered, opts){
           };
           const move = ev=>{
             if(!ghost && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 5){
-              ghost = c.cloneNode(true); ghost.className = 'chip neutral dghost'; document.body.appendChild(ghost); c.classList.add('dragging');
+              ghost = c.cloneNode(true); ghost.className = 'chip neutral dghost'; (document.fullscreenElement||document.body).appendChild(ghost); c.classList.add('dragging');
             }
             if(ghost){
               ghost.style.left = ev.clientX+'px'; ghost.style.top = ev.clientY+'px';
@@ -1515,7 +1536,7 @@ function createDiagQuiz(box, QUIZ, ordered, opts){
       sl.filled = false; cs.used = false; left++;
       sl.el.setAttribute('fill-opacity', 0); sl.el.textContent = sl.word;
       if(sl.line) setSlant(sl, sl.uniL, true);
-      wrap.appendChild(sl.div);
+      inner.appendChild(sl.div);
       if(counted){ qscore--; counted = false; box.querySelector('.qs').textContent = `一次全對 ${qscore} 題`; }
       buildBank();
       box.querySelector('#qfb').innerHTML = '<div class="msg" id="qmsg"></div>';
