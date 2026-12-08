@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>句型測驗產生器</title>
+<style>
+:root{--bg:#f6faf9;--card:#fff;--ink:#1d2b2a;--mut:#667;--line:#d5e3e0;--pri:#1ba392;--pri-d:#0f766e;--warn:#b45309;--bad:#b91c1c;
+ --S:#555;--V:#c0392b;--IO:#2e86c1;--O:#1e9e5a;--C:#e08a00}
+@media (prefers-color-scheme:dark){:root{--bg:#10191a;--card:#172324;--ink:#e6f0ee;--mut:#9ab;--line:#2b4040;--S:#bbb;--warn:#f0b35a;--bad:#f08a8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 8px}
+textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:transparent;color:inherit;resize:vertical}
+textarea.drag{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button,.btn{font:inherit;border:1px solid var(--pri);background:transparent;color:var(--pri-d);border-radius:999px;padding:6px 16px;cursor:pointer}
+button.primary{background:var(--pri);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:transparent;color:inherit}
+input[type=number]{width:70px}
+.hint{color:var(--mut);font-size:14px}
+.hint code{background:color-mix(in srgb,var(--pri) 10%,transparent);padding:1px 5px;border-radius:5px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--card)}
+.item.off{opacity:.5}
+.item.err{border-color:var(--bad)}
+.head{display:flex;gap:8px;align-items:flex-start}
+.head .en{flex:1;font-weight:600}
+.num{color:var(--mut);min-width:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.chip{border:2px solid var(--c);border-radius:10px;padding:2px 10px;color:var(--c);font-weight:600;position:relative;margin-bottom:14px}
+.chip small{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:11px;color:var(--c);font-weight:500;white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:6px}
+.fields label{font-size:13px;color:var(--mut);display:block}
+.fields input{width:100%}
+.warn{color:var(--warn);font-size:14px;margin-top:4px}
+.bad{color:var(--bad)}
+.zh{width:100%;margin-top:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);z-index:5}
+.stat{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>句型測驗產生器</h1>
+  <p class="sub">貼上或匯入英文句子，自動拆成主詞／動詞／受詞／補語，檢查後下載成四種句型小測驗的網頁。</p>
+
+  <div class="card">
+    <h2>① 輸入句子</h2>
+    <textarea id="src" placeholder="每行一句，例如：&#10;The little girl found a shiny coin. | 那個小女孩發現了一枚閃亮的硬幣。&#10;My father reads the morning news.&#10;我的爸爸讀早報。"></textarea>
+    <div class="row">
+      <label class="btn">📂 匯入 .txt 檔<input id="file" type="file" accept=".txt,text/plain" hidden></label>
+      <button id="conv" class="primary">轉換 →</button>
+      <button id="sample">放入範例</button>
+      <button id="clear">清空</button>
+    </div>
+    <p class="hint">每行一句。中文翻譯可以寫在句子後面用 <code>|</code>（或 Tab）隔開，也可以寫在下一行。也可以把 txt 檔直接拖進上面的方框。沒有中文翻譯時，題目會顯示「請排出正確的句子」。<br>
+    支援的句型：S+V、S+V+C、S+V+O、S+V+IO+DO、S+V+O+C。含介系詞片語（in the box）或逗號的句子無法處理，會標示出來。</p>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <h2>② 檢查與修改</h2>
+    <p class="hint">自動判斷不一定正確（尤其是受詞和補語的切分）。請逐題確認，可以改句型、改每個成分的文字，也可以取消勾選不要的句子。</p>
+    <div class="tools">
+      <span class="stat" id="stat"></span>
+      <button id="allOn">全選</button><button id="allOff">全不選</button>
+    </div>
+    <div id="list" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card" id="outcard" hidden>
+    <h2>③ 產生測驗網頁</h2>
+    <div class="row" style="margin-top:0">
+      <label>網頁標題 <input type="text" id="ttl" value="我的句型測驗" size="22"></label>
+      <label>四個「句型小測驗」每個最多 <input type="number" id="kmax" value="5" min="1" max="50"> 題</label>
+    </div>
+    <p class="hint">產生的網頁保留原本的教學章節；「句型小測驗」的四種測驗（基礎、進階、圖解1、圖解2）和各自的「更多練習」都會換成你的句子，每種測驗的題目順序不同。<br>
+    把下載的檔案放在原本專案資料夾（和 <code>audio</code> 資料夾同一層），有錄音的句子就會用真人錄音，其他句子用瀏覽器語音朗讀。</p>
+    <div class="row"><button id="dl" class="primary">⬇ 下載測驗網頁</button><button id="prev">👁 預覽（新分頁）</button><span class="stat" id="outstat"></span></div>
+  </div>
+</div>
+
+<script>
+const TEMPLATE = /*__TEMPLATE__*/null;
+</script>
+<script>
+/*__PARSER__*/
+</script>
+<script>
+if(!window.SentenceParser || !TEMPLATE){
+  document.body.innerHTML = '<div style="max-width:640px;margin:60px auto;padding:0 16px;font:16px/1.7 sans-serif"><h2>請開啟 quiz-builder.html</h2><p>你開的是原始碼檔（tools 資料夾裡的 .src.html），裡面還沒有嵌入範本和拆句程式。請改開專案資料夾裡的 <b>quiz-builder.html</b>；如果沒有這個檔，先執行 <code>python tools/make_quiz_builder.py</code>。</p></div>';
+  throw new Error('quiz-builder.src.html 不能直接使用');
+}
+const P = window.SentenceParser;
+const $ = id=>document.getElementById(id);
+const SLOTS = {none:'S+V', sc:'S+V+C', do:'S+V+O', 'io+do':'S+V+IO+DO', oc:'S+V+O+C'};
+const FIELDS = {
+  none:[['subject','主詞（S）','S'],['verb','動詞（V）','V']],
+  sc:[['subject','主詞（S）','S'],['verb','動詞（V）','V'],['comp','主詞補語（C）','C']],
+  do:[['subject','主詞（S）','S'],['verb','動詞（V）','V'],['obj','受詞（O）','O']],
+  'io+do':[['subject','主詞（S）','S'],['verb','動詞（V）','V'],['io','間接受詞（IO）','IO'],['obj','直接受詞（DO）','O']],
+  oc:[['subject','主詞（S）','S'],['verb','動詞（V）','V'],['obj','受詞（O）','O'],['comp','受詞補語（OC）','C']],
+};
+const SAMPLE = `The little girl found a shiny coin. | 那個小女孩發現了一枚閃亮的硬幣。
+His older brother is a nice person. | 他的哥哥是個好人。
+The kind waitress brought us hot tea. | 那位親切的女服務生端給我們熱茶。
+The children named their dog Max. | 孩子們把他們的狗取名叫麥克斯。
+The loud music made the little boy really angry. | 吵鬧的音樂讓那個小男孩非常生氣。
+My little cousin slept. | 我的小表妹睡著了。
+We always keep our small garden very clean. | 我們總是讓我們的小花園保持非常乾淨。
+This new song sounds great. | 這首新歌聽起來很棒。`;
+let rows = [];
+
+function build(r){   // 目前的內容 → 句子文字
+  const f = FIELDS[r.slot].map(x=>r.parts[x[0]].trim()).filter(Boolean);
+  return f.join(' ');
+}
+const norm = s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+function problems(r){
+  const out = [];
+  const miss = FIELDS[r.slot].filter(x=>!r.parts[x[0]].trim()).map(x=>x[1]);
+  if(miss.length) out.push({bad:true, t:'還缺：'+miss.join('、')});
+  else if(norm(build(r)) !== norm(r.en)) out.push({bad:false, t:'拆解後的句子（'+build(r)+'）和原句不同，請確認。'});
+  r.warns.forEach(w=>out.push({bad:false, t:w}));
+  return out;
+}
+function convert(){
+  rows = P.splitSentences($('src').value).map(x=>{
+    const a = P.analyze(x.en);
+    return {en:x.en, zh:x.zh, slot:a.slot, parts:a.parts, warns:a.warns, on:true};
+  });
+  render();
+  $('result').hidden = $('outcard').hidden = !rows.length;
+  if(!rows.length) alert('沒有讀到英文句子。');
+}
+function esc(s){ return s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function render(){
+  const list = $('list'); list.innerHTML = '';
+  rows.forEach((r,i)=>{
+    const d = document.createElement('div'); d.className = 'item'; list.appendChild(d); r.el = d;
+    d.innerHTML = `<div class="head"><input type="checkbox" ${r.on?'checked':''} data-k="on"><span class="num">${i+1}.</span>
+      <span class="en">${esc(r.en)}</span>
+      <select data-k="slot">${Object.entries(SLOTS).map(([k,v])=>`<option value="${k}" ${k===r.slot?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div class="chips"></div><div class="fields"></div>
+      <input type="text" class="zh" data-k="zh" placeholder="中文翻譯（選填）" value="${esc(r.zh)}"><div class="msgs"></div>`;
+    d.querySelector('[data-k=on]').onchange = e=>{ r.on = e.target.checked; refresh(r); };
+    d.querySelector('[data-k=slot]').onchange = e=>{ r.slot = e.target.value; fields(r); refresh(r); };
+    d.querySelector('[data-k=zh]').oninput = e=>{ r.zh = e.target.value; };
+    fields(r); refresh(r);
+  });
+  stat();
+}
+function fields(r){
+  const box = r.el.querySelector('.fields'); box.innerHTML = '';
+  FIELDS[r.slot].forEach(([k,label])=>{
+    const l = document.createElement('div'); l.innerHTML = `<label>${label}</label><input type="text" value="${esc(r.parts[k])}">`;
+    l.querySelector('input').oninput = e=>{ r.parts[k] = e.target.value; refresh(r); };
+    box.appendChild(l);
+  });
+}
+function refresh(r){
+  r.el.classList.toggle('off', !r.on);
+  r.el.querySelector('.chips').innerHTML = FIELDS[r.slot].map(([k,label,c])=>
+    r.parts[k].trim() ? `<span class="chip" style="--c:var(--${c})">${esc(r.parts[k])}<small>${label}</small></span>` : '').join('');
+  const ps = problems(r);
+  r.err = ps.some(p=>p.bad);
+  r.el.classList.toggle('err', r.err);
+  r.el.querySelector('.msgs').innerHTML = ps.map(p=>`<div class="warn ${p.bad?'bad':''}">${p.bad?'✘':'⚠'} ${esc(p.t)}</div>`).join('');
+  stat();
+}
+function stat(){
+  const on = rows.filter(r=>r.on), bad = on.filter(r=>r.err).length;
+  $('stat').textContent = `共 ${rows.length} 句，已選 ${on.length} 句` + (bad?`，其中 ${bad} 句缺成分`:'');
+  $('outstat').textContent = on.length ? `將產生 ${on.length} 題，更多練習分 ${Math.ceil(on.length/5)} 回` : '';
+  $('dl').disabled = $('prev').disabled = !on.length || !!bad;
+}
+
+/* ---- 產生網頁 ---- */
+function seeded(seed){ let a = seed; return ()=>{ a |= 0; a = a+0x6D2B79F5|0; let t = Math.imul(a^a>>>15, 1|a); t = t+Math.imul(t^t>>>7, 61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffled(arr, seed){ const a = arr.slice(), rnd = seeded(seed); for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function itemOf(r, id){
+  const p = r.parts, d = {id, slot:r.slot, zh:r.zh.trim() || '請把詞塊排成正確的句子。', subject:P.np(p.subject), verb:P.np(p.verb, true)};
+  if(r.slot==='sc') d.comp = P.np(p.comp);
+  if(r.slot==='do') d.obj = P.np(p.obj);
+  if(r.slot==='io+do'){ d.io = P.np(p.io); d.obj = P.np(p.obj); }
+  if(r.slot==='oc'){ d.obj = P.np(p.obj); d.comp = P.np(p.comp); }
+  return d;
+}
+function makeHTML(){
+  const on = rows.filter(r=>r.on), n = on.length, k = Math.max(1, +$('kmax').value || 5);
+  const rounds = Math.ceil(n/5);
+  const blocks = {quiz:['q',1,k], quizAdv:['qa',2,k], quizDiag:['qd',3,k], quizDiag2:['qe',4,k], moreBasic:['mb',5,n], moreAdv:['ma',6,n], moreDiag1:['m1',7,n], moreDiag2:['m2',8,n]};
+  let html = TEMPLATE;
+  Object.entries(blocks).forEach(([id,[pre,seed,cnt]])=>{
+    const items = shuffled(on.map((r,i)=>itemOf(r, pre+(i+1))), seed*977+n).slice(0, cnt);
+    const body = '\n[\n' + items.map(x=>' '+JSON.stringify(x)).join(',\n') + '\n]\n';
+    const re = new RegExp('(<script type="application/json" id="'+id+'">)[\\s\\S]*?(<\/script>)');
+    if(!re.test(html)) throw new Error('範本裡找不到資料區塊 '+id);
+    html = html.replace(re, (m,a,b)=>a+body+b);
+  });
+  html = html.replace(/20 題，分 4 回/g, `${n} 題，分 ${rounds} 回`).replace(/20 題全部練完了/g, `${n} 題全部練完了`)
+             .replace(/另開獨立的練習頁面，20 題/g, `另開獨立的練習頁面，${n} 題`);
+  const t = $('ttl').value.trim() || '句型測驗';
+  html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>'+esc(t)+'</title>');
+  return html;
+}
+function run(fn){ try{ fn(); }catch(e){ alert('產生失敗：'+e.message); } }
+$('dl').onclick = ()=>run(()=>{
+  const blob = new Blob([makeHTML()], {type:'text/html;charset=utf-8'}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = ($('ttl').value.trim()||'quiz').replace(/[\\/:*?"<>|]/g,'_')+'.html'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+});
+$('prev').onclick = ()=>run(()=>{ window.open(URL.createObjectURL(new Blob([makeHTML()], {type:'text/html;charset=utf-8'})), '_blank'); });
+
+/* ---- 輸入 ---- */
+$('conv').onclick = convert;
+$('sample').onclick = ()=>{ $('src').value = SAMPLE; convert(); };
+$('clear').onclick = ()=>{ $('src').value = ''; rows = []; $('result').hidden = $('outcard').hidden = true; };
+$('allOn').onclick = ()=>{ rows.forEach(r=>{ r.on = true; r.el.querySelector('[data-k=on]').checked = true; refresh(r); }); };
+$('allOff').onclick = ()=>{ rows.forEach(r=>{ r.on = false; r.el.querySelector('[data-k=on]').checked = false; refresh(r); }); };
+function readFile(f){ if(!f) return; const fr = new FileReader(); fr.onload = ()=>{ $('src').value = fr.result; convert(); }; fr.readAsText(f, 'utf-8'); }
+$('file').onchange = e=>{ readFile(e.target.files[0]); e.target.value = ''; };
+const src = $('src');
+src.ondragover = e=>{ e.preventDefault(); src.classList.add('drag'); };
+src.ondragleave = ()=>src.classList.remove('drag');
+src.ondrop = e=>{ e.preventDefault(); src.classList.remove('drag'); readFile(e.dataTransfer.files[0]); };
+</script>
+</body>
+</html>
